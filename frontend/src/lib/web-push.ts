@@ -80,12 +80,16 @@ export async function unsubscribeFromPush(): Promise<void> {
   await sub.unsubscribe();
 }
 
-// VAPID public key arrives as base64url; PushManager wants Uint8Array.
-function urlBase64ToUint8Array(base64: string): Uint8Array {
+// VAPID public key arrives as base64url; PushManager wants a BufferSource.
+// Allocate the underlying ArrayBuffer explicitly so the returned Uint8Array
+// is typed as Uint8Array<ArrayBuffer> (not <ArrayBufferLike>) — needed for
+// stricter DOM lib types that exclude SharedArrayBuffer-backed views.
+function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
   const padding = "=".repeat((4 - (base64.length % 4)) % 4);
   const base64Std = (base64 + padding).replace(/-/g, "+").replace(/_/g, "/");
   const raw = atob(base64Std);
-  const out = new Uint8Array(raw.length);
+  const buffer = new ArrayBuffer(raw.length);
+  const out = new Uint8Array(buffer);
   for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
   return out;
 }
