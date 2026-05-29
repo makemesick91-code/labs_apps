@@ -1,0 +1,16 @@
+# Project-local Claude agent settings — not shared with team
+.claude/
+
+# OS junk
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# IDE local config
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Build artefacts that escape the per-app gitignores
+*.log
